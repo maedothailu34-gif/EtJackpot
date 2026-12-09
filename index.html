@@ -87,17 +87,6 @@ header { text-align: center; padding: 20px 0; }
   font-size: 28px;
   font-weight: bold;
 }
-.wallet-detail {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid #263b57;
-  font-size: 14px;
-}
-.wallet-detail:last-child { border-bottom: 0; }
-.wallet-detail span:first-child { color: #aab6c8; }
-.wallet-detail strong { color: white; text-align: right; }
 
 .numbers-inputs {
   display: grid;
@@ -247,12 +236,6 @@ header { text-align: center; padding: 20px 0; }
   </div>
 
   <div class="card">
-    <h3>CURRENT DRAW</h3>
-    <div class="amount" id="ticketsSold">11 tickets sold</div>
-    <p class="notice" id="jackpotStatus">Loading current jackpot...</p>
-  </div>
-
-  <div class="card">
     <h3>WELCOME TO ETHIO JACKPOT</h3>
     <p>Choose your numbers and purchase a ticket for the next draw.</p>
     <button class="button" onclick="showPage('play')">PLAY NOW</button>
@@ -288,15 +271,6 @@ header { text-align: center; padding: 20px 0; }
   <div class="card">
     <h3>TOTAL WALLET BALANCE</h3>
     <div class="wallet-balance" id="balance">Connecting...</div>
-    <div class="wallet-detail">
-      <span>Welcome bonus remaining</span>
-      <strong id="bonusBalance">ETB 0.00</strong>
-    </div>
-    <div class="wallet-detail">
-      <span>Withdrawable cash</span>
-      <strong id="cashBalance">ETB 0.00</strong>
-    </div>
-    <p class="notice">Welcome bonus is not withdrawable.</p>
   </div>
 </section>
 
@@ -413,11 +387,7 @@ function updateWalletValues(total, bonus) {
 }
 
 function renderWallet() {
-  const cashBalance = Math.max(0, wallet - bonusBalance);
-
   document.getElementById("balance").textContent = money(wallet);
-  document.getElementById("bonusBalance").textContent = money(bonusBalance);
-  document.getElementById("cashBalance").textContent = money(cashBalance);
 }
 
 async function loadRecentResults() {
@@ -480,8 +450,6 @@ async function loadRecentResults() {
 }
 
 async function loadJackpot() {
-  const status = document.getElementById("jackpotStatus");
-
   try {
     const response = await fetch(
       SUPABASE_URL + "/rest/v1/rpc/get_jackpot_display",
@@ -503,12 +471,7 @@ async function loadJackpot() {
       money(result.first_prize);
     document.getElementById("secondPrize").textContent =
       money(result.second_prize);
-    document.getElementById("ticketsSold").textContent =
-      Number(result.tickets_sold || 0) + " tickets sold";
-
-    status.textContent = "Prize amounts update as tickets are sold.";
   } catch (error) {
-    status.textContent = "Jackpot information is temporarily unavailable.";
     console.error("Jackpot loading error:", error);
   }
 }
