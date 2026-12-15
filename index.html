@@ -257,7 +257,9 @@ header { text-align: center; padding: 20px 0; }
     </div>
 
     <p class="notice">Enter numbers from 01 to 99. No duplicates.</p>
+    <p class="notice" lang="am">ከ01 እስከ 99 ያሉ ቁጥሮችን ያስገቡ። ተመሳሳይ ቁጥር አይድገሙ።</p>
     <p class="notice">Ticket price: ETB 20</p>
+    <p class="notice" lang="am">የአንድ ቲኬት ዋጋ፦ 20 ብር</p>
 
     <button class="button secondary" onclick="clearInputs()">CLEAR NUMBERS</button>
     <button class="button" onclick="confirmTicket()">CONFIRM TICKET</button>
@@ -312,18 +314,23 @@ header { text-align: center; padding: 20px 0; }
   <div class="card">
     <h3>1. CHOOSE YOUR NUMBERS</h3>
     <p>Select four different numbers between 01 and 99.</p>
+    <p lang="am">ከ01 እስከ 99 መካከል ያሉ አራት የተለያዩ ቁጥሮችን ይምረጡ።</p>
 
     <h3>2. CHECK YOUR TICKET</h3>
     <p>Review your selected numbers before confirming.</p>
+    <p lang="am">ቲኬቱን ከማረጋገጥዎ በፊት የመረጧቸውን ቁጥሮች ይመልከቱ።</p>
 
     <h3>3. CONFIRM YOUR TICKET</h3>
     <p>Each ticket costs ETB 20. The amount is deducted from your wallet.</p>
+    <p lang="am">የአንድ ቲኬት ዋጋ 20 ብር ነው። ይህ መጠን ከዋሌትዎ ቀሪ ሂሳብ ይቀነሳል።</p>
 
     <h3>4. CHECK YOUR TICKETS</h3>
     <p>Your purchased tickets will appear under MY TICKETS.</p>
+    <p lang="am">የገዙዋቸው ቲኬቶች MY TICKETS በሚለው ክፍል ውስጥ ይታያሉ።</p>
 
     <h3>5. CHECK THE RESULTS</h3>
     <p>Visit RESULTS to see the draw countdown and completed draw results.</p>
+    <p lang="am">የዕጣውን ቀሪ ጊዜ እና የተጠናቀቁ ዕጣዎችን ውጤት ለማየት RESULTS የሚለውን ይጎብኙ።</p>
 
     <h3>6. TICKET VALIDITY</h3>
     <p>Your ticket remains active until the draw is completed. If the draw is postponed, your ticket remains valid for the next draw.</p>
@@ -341,8 +348,10 @@ header { text-align: center; padding: 20px 0; }
     <div id="confirmationContent">
       <h2>CONFIRM YOUR TICKET</h2>
       <p class="modal-text">Please check your selected numbers.</p>
+      <p class="modal-text" lang="am">እባክዎ የመረጧቸውን ቁጥሮች ያረጋግጡ።</p>
       <div class="ticket-numbers" id="modalNumbers"></div>
       <p>Ticket Price: <strong>ETB 20</strong></p>
+      <p lang="am">የቲኬት ዋጋ፦ <strong>20 ብር</strong></p>
       <button class="button" id="confirmButton" onclick="completeTicket()">CONFIRM TICKET</button>
       <button class="button secondary" onclick="closeModal()">CANCEL</button>
     </div>
