@@ -194,6 +194,13 @@ header { text-align: center; padding: 20px 0; }
   letter-spacing: 2px;
   margin: 20px 0;
 }
+.matching-info {
+  color: #f4c542;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  margin: 14px 0;
+}
 .hidden { display: none; }
 
 @media (max-width: 350px) {
@@ -262,7 +269,7 @@ header { text-align: center; padding: 20px 0; }
     <p class="notice" lang="am">የአንድ ቲኬት ዋጋ፦ 20 ብር</p>
 
     <button class="button secondary" onclick="clearInputs()">CLEAR NUMBERS</button>
-    <button class="button" onclick="confirmTicket()">CONFIRM TICKET</button>
+    <button class="button" id="openConfirmButton" onclick="confirmTicket()">CONFIRM TICKET</button>
   </div>
 </section>
 
@@ -354,6 +361,7 @@ header { text-align: center; padding: 20px 0; }
       <p class="modal-text">Please check your selected numbers.</p>
       <p class="modal-text" lang="am">እባክዎ የመረጧቸውን ቁጥሮች ያረጋግጡ።</p>
       <div class="ticket-numbers" id="modalNumbers"></div>
+      <p class="matching-info" id="matchingInfo"></p>
       <p>Ticket Price: <strong>ETB 20</strong></p>
       <p lang="am">የቲኬት ዋጋ፦ <strong>20 ብር</strong></p>
       <button class="button" id="confirmButton" onclick="completeTicket()">CONFIRM TICKET</button>
@@ -371,6 +379,7 @@ header { text-align: center; padding: 20px 0; }
         ዕጣው ከተራዘመ፣ ቲኬትዎ ለሚቀጥለው ዕጣ ውጤታማ ሆኖ ይቆያል።
       </p>
       <div class="ticket-numbers" id="successNumbers"></div>
+      <p class="matching-info" id="successMatchingInfo"></p>
       <button class="button" onclick="finishAndClose()">DONE</button>
     </div>
 
@@ -391,6 +400,7 @@ let loginReady = false;
 let tickets = [];
 let pendingNumbers = [];
 let ticketProcessing = false;
+let previewProcessing = false;
 
 const numberInputs = document.querySelectorAll(".number-input");
 
@@ -639,7 +649,9 @@ function getEnteredNumbers() {
   return values;
 }
 
-function confirmTicket() {
+async function confirmTicket() {
+  if (previewProcessing) return;
+
   const numbers = getEnteredNumbers();
   if (!numbers) return;
 
@@ -653,14 +665,59 @@ function confirmTicket() {
     return;
   }
 
-  pendingNumbers = numbers;
-  ticketProcessing = false;
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initData) {
+    alert("Please open ETHIO JACKPOT from Telegram.");
+    return;
+  }
 
-  document.getElementById("confirmButton").disabled = false;
-  document.getElementById("modalNumbers").textContent = numbers.join(" – ");
-  document.getElementById("confirmationContent").classList.remove("hidden");
-  document.getElementById("successContent").classList.add("hidden");
-  document.getElementById("ticketModal").classList.add("show");
+  previewProcessing = true;
+  const openButton = document.getElementById("openConfirmButton");
+  openButton.disabled = true;
+  openButton.textContent = "CHECKING...";
+
+  try {
+    const response = await fetch(PROCESSOR_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: tg.initData,
+        action: "check_combination",
+        numbers: numbers.map(Number)
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Could not check matching tickets.");
+    }
+
+    const existingCount = Number(result.existing_matching_tickets || 0);
+    const afterCount = Number(result.matching_tickets_after_purchase || existingCount + 1);
+
+    pendingNumbers = numbers;
+    ticketProcessing = false;
+
+    document.getElementById("confirmButton").disabled = false;
+    document.getElementById("modalNumbers").textContent = numbers.join(" – ");
+
+    document.getElementById("matchingInfo").textContent =
+      "Existing matching tickets: " + existingCount +
+      "\nMatching tickets after your purchase: " + afterCount +
+      "\n\nተመሳሳይ ቁጥር ያላቸው ቲኬቶች አሁን፦ " + existingCount +
+      "\nከገዙ በኋላ የሚኖሩት ቲኬቶች፦ " + afterCount;
+
+    document.getElementById("confirmationContent").classList.remove("hidden");
+    document.getElementById("successContent").classList.add("hidden");
+    document.getElementById("ticketModal").classList.add("show");
+  } catch (error) {
+    alert("Could not check matching tickets: " + error.message + " Please try again.");
+  } finally {
+    previewProcessing = false;
+    openButton.disabled = false;
+    openButton.textContent = "CONFIRM TICKET";
+  }
 }
 
 async function completeTicket() {
@@ -708,6 +765,18 @@ async function completeTicket() {
 
     document.getElementById("successNumbers").textContent =
       pendingNumbers.join(" – ");
+
+    const finalMatchingCount = Number(
+      result.matching_tickets_after_purchase ??
+      result.purchase?.matching_tickets_after_purchase ?? 1
+    );
+
+    document.getElementById("successMatchingInfo").textContent =
+      "There are now " + finalMatchingCount +
+      " tickets with these numbers in this draw." +
+      "\nEligible winning tickets with the same combination share the prize equally." +
+      "\n\nበዚህ ዕጣ ተመሳሳይ ቁጥር ያላቸው ቲኬቶች ብዛት፦ " + finalMatchingCount +
+      "\nተመሳሳይ ጥምረት ያላቸው ብቁ አሸናፊ ቲኬቶች ሽልማቱን በእኩል ይካፈላሉ።";
 
     document.getElementById("confirmationContent").classList.add("hidden");
     document.getElementById("successContent").classList.remove("hidden");
