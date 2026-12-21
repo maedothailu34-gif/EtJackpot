@@ -1,4 +1,563 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETHIO JACKPOT</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: Arial, sans-serif;
+  background: #081426;
+  color: white;
+}
+
+.app { max-width: 600px; margin: auto; }
+header { text-align: center; padding: 20px 0; }
+.logo {
+  color: #f4c542;
+  font-size: 29px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.subtitle { color: #aab6c8; margin-top: 8px; }
+
+.nav {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 8px 0 14px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #081426;
+}
+.nav button {
+  flex: 0 0 auto;
+  border: 1px solid #344a66;
+  border-radius: 20px;
+  padding: 10px 13px;
+  background: #12233b;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.nav button.active {
+  background: #f4c542;
+  color: #081426;
+  border-color: #f4c542;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.jackpots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.card {
+  background: #12233b;
+  border: 1px solid #263b57;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card h3 {
+  font-size: 12px;
+  color: #aab6c8;
+  margin: 0 0 10px;
+}
+.amount {
+  color: #f4c542;
+  font-size: 21px;
+  font-weight: bold;
+}
+.section-title {
+  margin: 15px 0 12px;
+  font-size: 19px;
+}
+.wallet-balance {
+  color: #f4c542;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.numbers-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.number-input {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  background: #192c46;
+  color: #f4c542;
+  border: 2px solid #344a66;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  outline: none;
+}
+.number-input:focus { border-color: #f4c542; }
+.number-input::placeholder { color: #75869d; }
+
+.button {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  background: #f4c542;
+  color: #081426;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.button:disabled { opacity: 0.6; cursor: not-allowed; }
+.secondary { background: #263b57; color: white; }
+
+.notice {
+  color: #aab6c8;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.ticket-progress {
+  background: #192c46;
+  border: 1px solid #f4c542;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+  text-align: center;
+}
+.ticket-progress strong {
+  display: block;
+  color: #f4c542;
+  font-size: 25px;
+  margin: 5px 0;
+}
+.ticket-progress p {
+  color: #aab6c8;
+  font-size: 12px;
+  margin: 5px 0;
+  line-height: 1.6;
+}
+
+#targetReachedMessage p[lang="am"] {
+  color: #f4c542;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.6;
+  margin: 14px 0;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(244, 197, 66, 0.35);
+}
+
+#targetReachedMessage p[lang="am"] strong {
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.ticket {
+  background: #192c46;
+  border: 1px solid #344a66;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 10px;
+}
+.ticket-number {
+  color: #f4c542;
+  font-size: 21px;
+  font-weight: bold;
+  margin: 10px 0;
+  letter-spacing: 2px;
+}
+.ticket-info {
+  color: #aab6c8;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.empty {
+  color: #aab6c8;
+  text-align: center;
+  font-size: 13px;
+  padding: 15px 0;
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 360px;
+  background: #12233b;
+  border: 1px solid #f4c542;
+  border-radius: 18px;
+  padding: 25px 20px;
+  text-align: center;
+}
+.modal h2 {
+  color: #f4c542;
+  margin-top: 0;
+  font-size: 22px;
+}
+.modal-text {
+  color: #aab6c8;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.modal .ticket-numbers {
+  color: #f4c542;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 20px 0;
+}
+.matching-info {
+  color: #f4c542;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  margin: 14px 0;
+}
+.hidden { display: none; }
+
+@media (max-width: 350px) {
+  .numbers-inputs { gap: 6px; }
+  .number-input { font-size: 21px; }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header>
+  <div class="logo">ETHIO JACKPOT</div>
+  <div class="subtitle">Your Numbers. Your Chance.</div>
+</header>
+
+<nav class="nav">
+  <button class="active" onclick="showPage('home', this)">HOME</button>
+  <button onclick="showPage('play', this)">PLAY</button>
+  <button onclick="showPage('wallet', this)">MY WALLET</button>
+  <button onclick="showPage('tickets', this)">MY TICKETS</button>
+  <button onclick="showPage('results', this)">RESULTS</button>
+  <button onclick="showPage('how', this)">HOW TO PLAY</button>
+</nav>
+
+<section class="page active" id="home">
+  <h2 class="section-title">CURRENT JACKPOT</h2>
+
+  <div class="jackpots">
+    <div class="card">
+      <h3>FIRST PRIZE</h3>
+      <div class="amount" id="firstPrize">ETB 1,000</div>
+    </div>
+    <div class="card">
+      <h3>SECOND PRIZE</h3>
+      <div class="amount" id="secondPrize">ETB 500</div>
+    </div>
+  </div>
+
+  <div class="ticket-progress" id="ticketProgress" hidden>
+    <div id="progressNeededContent">
+      <p>ELIGIBLE TICKETS NEEDED TO REACH 100</p>
+      <strong id="remainingTickets">--</strong>
+      <p>more eligible tickets needed</p>
+      <p lang="am">100 ብቁ ቲኬቶች ለመድረስ የሚያስፈልጉ ቲኬቶች</p>
+      <p lang="am">ተጨማሪ ብቁ ቲኬቶች ያስፈልጋሉ</p>
+    </div>
+
+    <div id="targetReachedMessage" hidden>
+      <strong>100-TICKET TARGET REACHED!</strong>
+      <p>The minimum ticket target has been reached! Buy more tickets to make the prize grow even bigger!</p>
+      <p lang="am"><strong>🎯🔥 የቲኬት ግቡ ተሳክቷል! 🏆🎉</strong></p>
+      <p lang="am"><strong>🎟️ ተጨማሪ ቲኬቶችን ይግዙ፤ 💰 ሽልማቱን የበለጠ ያሳድጉ! 🚀🥇</strong></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>WELCOME TO ETHIO JACKPOT</h3>
+    <p>Choose your numbers and purchase a ticket for the next draw.</p>
+    <button class="button" onclick="showPage('play')">PLAY NOW</button>
+  </div>
+</section>
+
+<section class="page" id="play">
+  <h2 class="section-title">CHOOSE YOUR NUMBERS</h2>
+
+  <div class="card">
+    <h3>Enter four different two-digit numbers (01–99)</h3>
+
+    <div class="numbers-inputs">
+      <input class="number-input" type="text" inputmode="numeric" maxlength="2" placeholder="01" aria-label="First number">
+      <input class="number-input" type="text" inputmode="numeric" maxlength="2" placeholder="02" aria-label="Second number">
+      <input class="number-input" type="text" inputmode="numeric" maxlength="2" placeholder="03" aria-label="Third number">
+      <input class="number-input" type="text" inputmode="numeric" maxlength="2" placeholder="04" aria-label="Fourth number">
+    </div>
+
+    <p class="notice">Enter numbers from 01 to 99. No duplicates.</p>
+    <p class="notice" lang="am">ከ01 እስከ 99 ያሉ ቁጥሮችን ያስገቡ። ተመሳሳይ ቁጥር አይድገሙ።</p>
+    <p class="notice">Ticket price: ETB 20</p>
+    <p class="notice" lang="am">የአንድ ቲኬት ዋጋ፦ 20 ብር</p>
+
+    <button class="button secondary" onclick="clearInputs()">CLEAR NUMBERS</button>
+    <button class="button" id="openConfirmButton" onclick="confirmTicket()">CONFIRM TICKET</button>
+  </div>
+</section>
+
+<section class="page" id="wallet">
+  <h2 class="section-title">MY WALLET</h2>
+  <div class="card">
+    <h3>TOTAL WALLET BALANCE</h3>
+    <div class="wallet-balance" id="balance">Connecting...</div>
+  </div>
+</section>
+
+<section class="page" id="tickets">
+  <h2 class="section-title">MY TICKETS</h2>
+  <div class="card">
+    <div id="ticketsList" class="empty">Connecting to your account...</div>
+  </div>
+</section>
+
+<section class="page" id="results">
+  <h2 class="section-title">RESULTS</h2>
+
+  <div class="card" style="text-align:center;">
+    <h3>NEXT DRAW STARTS IN</h3>
+    <div id="draw-countdown"
+         style="font-size:32px;font-weight:bold;color:#D4AF37;margin:20px 0;">
+      Loading...
+    </div>
+    <p style="color:#aaa;font-size:13px;">
+      Days : Hours : Minutes : Seconds
+    </p>
+    <p class="notice" id="draw-schedule-label">Loading draw schedule...</p>
+  </div>
+
+  <div class="card">
+    <h3>RECENT WINNING NUMBERS</h3>
+    <div id="resultsList" class="empty">Loading recent draw results...</div>
+    <p class="notice">Winning numbers are shown for every completed draw.</p>
+  </div>
+</section>
+
+<section class="page" id="how">
+  <h2 class="section-title">HOW TO PLAY</h2>
+
+  <div class="card">
+    <h3>1. CHOOSE YOUR NUMBERS</h3>
+    <p>Select four different numbers between 01 and 99.</p>
+    <p lang="am">ከ01 እስከ 99 መካከል ያሉ አራት የተለያዩ ቁጥሮችን ይምረጡ።</p>
+
+    <h3>2. CHECK YOUR TICKET</h3>
+    <p>Review your selected numbers before confirming your ticket.</p>
+    <p lang="am">ቲኬትዎን ከማረጋገጥዎ በፊት የመረጧቸውን ቁጥሮች ይመልከቱ።</p>
+
+    <h3>3. SAME NUMBERS CAN BE PURCHASED BY MULTIPLE PLAYERS</h3>
+    <p>Multiple players can purchase tickets with the same four numbers. If that number combination wins, the prize will be divided equally among all eligible winning tickets with the same combination.</p>
+    <p lang="am">ብዙ ተጫዋቾች ተመሳሳይ አራት ቁጥሮች ያሉትን ቲኬት መግዛት ይችላሉ። ያ የቁጥር ጥምረት ካሸነፈ፣ ሽልማቱ ተመሳሳይ ጥምረት ባላቸው ብቁ አሸናፊ ቲኬቶች መካከል በእኩል ይከፋፈላል።</p>
+
+    <h3>4. TICKET PRICE</h3>
+    <p>Each ticket costs ETB 20. The amount is deducted from your wallet when you purchase a ticket.</p>
+    <p lang="am">የአንድ ቲኬት ዋጋ 20 ብር ነው። ቲኬት ሲገዙ ይህ መጠን ከዋሌትዎ ቀሪ ሂሳብ ይቀነሳል።</p>
+
+    <h3>5. CHECK YOUR TICKETS</h3>
+    <p>Your purchased tickets will appear under MY TICKETS.</p>
+    <p lang="am">የገዙዋቸው ቲኬቶች MY TICKETS በሚለው ክፍል ውስጥ ይታያሉ።</p>
+
+    <h3>6. CHECK THE RESULTS</h3>
+    <p>Visit RESULTS to see the draw countdown and completed draw results.</p>
+    <p lang="am">የዕጣውን ቀሪ ጊዜ እና የተጠናቀቁ ዕጣዎችን ውጤት ለማየት RESULTS የሚለውን ይጎብኙ።</p>
+
+    <h3>7. TICKET VALIDITY</h3>
+    <p>Your ticket remains active until the draw is completed. If the draw is postponed, your ticket remains valid for the next draw.</p>
+    <p lang="am">ቲኬትዎ ዕጣው እስኪወጣ ድረስ በሥራ ላይ ይቆያል። ዕጣው ከተራዘመ፣ ቲኬትዎ ለሚቀጥለው ዕጣ ውጤታማ ሆኖ ይቆያል።</p>
+  </div>
+</section>
+
+<p class="notice">ETHIO JACKPOT</p>
+</main>
+
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal">
+
+    <div id="confirmationContent">
+      <h2>CONFIRM YOUR TICKET</h2>
+      <p class="modal-text">Please check your selected numbers.</p>
+      <p class="modal-text" lang="am">እባክዎ የመረጧቸውን ቁጥሮች ያረጋግጡ።</p>
+      <div class="ticket-numbers" id="modalNumbers"></div>
+      <p class="matching-info" id="matchingInfo"></p>
+      <p>Ticket Price: <strong>ETB 20</strong></p>
+      <p lang="am">የቲኬት ዋጋ፦ <strong>20 ብር</strong></p>
+      <button class="button" id="confirmButton" onclick="completeTicket()">CONFIRM TICKET</button>
+      <button class="button secondary" onclick="closeModal()">CANCEL</button>
+    </div>
+
+    <div id="successContent" class="hidden">
+      <h2>TICKET CONFIRMED!</h2>
+      <p class="modal-text">
+        Your ticket has been saved successfully.<br><br>
+        🎟️ Your ticket remains active until the draw is completed.
+        If the draw is postponed, your ticket remains valid for the next draw.
+        <br><br>
+        🎟️ ቲኬትዎ ዕጣው እስኪወጣ ድረስ በሥራ ላይ ይቆያል።
+        ዕጣው ከተራዘመ፣ ቲኬትዎ ለሚቀጥለው ዕጣ ውጤታማ ሆኖ ይቆያል።
+      </p>
+      <div class="ticket-numbers" id="successNumbers"></div>
+      <p class="matching-info" id="successMatchingInfo"></p>
+      <button class="button" onclick="finishAndClose()">DONE</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script>
+const SUPABASE_URL = "https://amhatwqhqgerhtvkgtos.supabase.co";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_6D5Ni_Wk2S9wc_1KCAS0Bg_Xjjws9u2";
+const PROCESSOR_URL = SUPABASE_URL + "/functions/v1/rapid-processor";
+const PRICE = 20;
+
+let wallet = 0;
+let bonusBalance = 0;
+let loginReady = false;
+let tickets = [];
+let pendingNumbers = [];
+let ticketProcessing = false;
+let previewProcessing = false;
+
+const numberInputs = document.querySelectorAll(".number-input");
+
+function money(value) {
+  const amount = Number(value);
+  return "ETB " + (Number.isFinite(amount) ? amount : 0).toFixed(2);
+}
+
+function updateWalletValues(total, bonus) {
+  wallet = Number(total);
+  bonusBalance = Number(bonus);
+
+  if (!Number.isFinite(wallet)) wallet = 0;
+  if (!Number.isFinite(bonusBalance)) bonusBalance = 0;
+
+  bonusBalance = Math.max(0, Math.min(bonusBalance, wallet));
+  renderWallet();
+}
+
+function renderWallet() {
+  document.getElementById("balance").textContent = money(wallet);
+}
+
+async function loadRecentResults() {
+  const list = document.getElementById("resultsList");
+  if (!list) return;
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/rpc/get_recent_draw_results",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLIC_KEY
+        },
+        body: "{}"
+      }
+    );
+
+    if (!response.ok) throw new Error("Could not load recent results");
+
+    const results = await response.json();
+
+    if (!Array.isArray(results) || results.length === 0) {
+      list.innerHTML =
+        '<div class="empty">No completed draws yet. Winning numbers will appear here after the first completed draw.</div>';
+      return;
+    }
+
+    list.innerHTML = results.map((draw, index) => {
+      const first = Array.isArray(draw.first_numbers)
+        ? draw.first_numbers.map(n => String(n).padStart(2, "0")).join(" – ")
+        : "Not available";
+      const second = Array.isArray(draw.second_numbers)
+        ? draw.second_numbers.map(n => String(n).padStart(2, "0")).join(" – ")
+        : "Not available";
+      const dateText = draw.completed_at
+        ? new Date(draw.completed_at).toLocaleString("en-GB", {
+            timeZone: "Africa/Addis_Ababa",
+            dateStyle: "medium",
+            timeStyle: "short"
+          }) + " Ethiopia time"
+        : "Date unavailable";
+
+      return `
+        <div class="ticket">
+          <div class="ticket-info">DRAW ${index + 1} · ${dateText}</div>
+          <h3 style="margin-top:14px;">FIRST PRIZE NUMBERS</h3>
+          <div class="ticket-number">${first}</div>
+          <h3 style="margin-top:14px;">SECOND PRIZE NUMBERS</h3>
+          <div class="ticket-number">${second}</div>
+        </div>
+      `;
+    }).join("");
+  } catch (error) {
+    list.innerHTML =
+      '<div class="empty">Could not load recent results. Please try again later.</div>';
+    console.error("Recent results loading error:", error);
+  }
+}
+
+async function loadJackpot() {
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/rpc/get_jackpot_display",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLIC_KEY
+        },
+        body: "{}"
+      }
+    );
+
+    if (!response.ok) throw new Error("Could not load jackpot");
+
+    const result = await response.json();
+
+    document.getElementById("firstPrize").textContent =
+      money(result.first_prize);
+    document.getElementById("secondPrize").textContent =
+      money(result.second_prize);
+  } catch (error) {
+    console.error("Jackpot loading error:", error);
+  }
+}
+
+/* CORRECTED DRAW PROGRESS FUNCTION */
 async function loadDrawProgress() {
   const progressBox = document.getElementById("ticketProgress");
   const remainingDisplay = document.getElementById("remainingTickets");
@@ -24,7 +583,7 @@ async function loadDrawProgress() {
 
     let result = await response.json();
 
-    // Handle both JSON objects and JSON strings
+    // Supabase may return the JSON result as a string.
     if (typeof result === "string") {
       result = JSON.parse(result);
     }
@@ -60,3 +619,436 @@ async function loadDrawProgress() {
     console.error("Draw progress loading error:", error);
   }
 }
+
+function showPage(pageId, button) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.getElementById(pageId).classList.add("active");
+
+  if (pageId === "tickets" && loginReady) loadTickets();
+  if (pageId === "wallet" && loginReady) renderWallet();
+  if (pageId === "home") {
+    loadJackpot();
+    loadDrawProgress();
+  }
+  if (pageId === "results") loadRecentResults();
+
+  document.querySelectorAll(".nav button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const matchingButton = Array.from(document.querySelectorAll(".nav button"))
+      .find(btn => btn.getAttribute("onclick").includes("'" + pageId + "'"));
+
+    if (matchingButton) matchingButton.classList.add("active");
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+numberInputs.forEach((input, index) => {
+  input.addEventListener("input", function() {
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 2);
+
+    if (this.value.length === 2 && index < 3) {
+      numberInputs[index + 1].focus();
+    }
+  });
+});
+
+function renderTickets() {
+  const list = document.getElementById("ticketsList");
+
+  if (tickets.length === 0) {
+    list.innerHTML = '<div class="empty">You have no tickets yet.</div>';
+    return;
+  }
+
+  list.innerHTML = tickets.map(ticket => `
+    <div class="ticket">
+      <strong>Ticket ${ticket.reference}</strong>
+      <div class="ticket-number">${ticket.numbers.join(" – ")}</div>
+      <div class="ticket-info">
+        Price: ETB 20<br>
+        Date: ${ticket.date}
+      </div>
+    </div>
+  `).join("");
+}
+
+async function loadTickets() {
+  const list = document.getElementById("ticketsList");
+
+  if (!loginReady) {
+    list.innerHTML = '<div class="empty">Connecting to your account...</div>';
+    return;
+  }
+
+  list.innerHTML = '<div class="empty">Loading your tickets...</div>';
+
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initData) {
+      throw new Error("Please open ETHIO JACKPOT from Telegram.");
+    }
+
+    const response = await fetch(PROCESSOR_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: tg.initData,
+        action: "get_tickets"
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Could not load your tickets.");
+    }
+
+    tickets = (result.tickets || []).map(ticket => ({
+      reference: ticket.id,
+      numbers: [
+        ticket.number_1,
+        ticket.number_2,
+        ticket.number_3,
+        ticket.number_4
+      ].map(number => String(number).padStart(2, "0")),
+      date: new Date(ticket.purchased_at).toLocaleString()
+    }));
+
+    updateWalletValues(
+      result.wallet_balance,
+      result.welcome_bonus_balance
+    );
+    renderTickets();
+  } catch (error) {
+    list.innerHTML = '<div class="empty">Could not load tickets. Please try again.</div>';
+    console.error("Ticket loading error:", error);
+  }
+}
+
+function clearInputs() {
+  numberInputs.forEach(input => input.value = "");
+  numberInputs[0].focus();
+}
+
+function getEnteredNumbers() {
+  const values = Array.from(numberInputs).map(input => input.value.trim());
+
+  if (values.some(value => !/^\d{2}$/.test(value))) {
+    alert("Please enter all four numbers using two digits each.");
+    return null;
+  }
+
+  const numbers = values.map(Number);
+
+  if (numbers.some(n => n < 1 || n > 99)) {
+    alert("Numbers must be between 01 and 99.");
+    return null;
+  }
+
+  if (new Set(numbers).size !== 4) {
+    alert("Please enter four different numbers.");
+    return null;
+  }
+
+  return values;
+}
+
+async function confirmTicket() {
+  if (previewProcessing) return;
+
+  const numbers = getEnteredNumbers();
+  if (!numbers) return;
+
+  if (!loginReady) {
+    alert("Please wait until your Telegram account connects.");
+    return;
+  }
+
+  if (wallet < PRICE) {
+    alert("Insufficient wallet balance. Your balance is " + money(wallet));
+    return;
+  }
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initData) {
+    alert("Please open ETHIO JACKPOT from Telegram.");
+    return;
+  }
+
+  previewProcessing = true;
+  const openButton = document.getElementById("openConfirmButton");
+  openButton.disabled = true;
+  openButton.textContent = "CHECKING...";
+
+  try {
+    const response = await fetch(PROCESSOR_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: tg.initData,
+        action: "check_combination",
+        numbers: numbers.map(Number)
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Could not check matching tickets.");
+    }
+
+    const existingCount = Number(result.existing_matching_tickets || 0);
+    const afterCount = Number(result.matching_tickets_after_purchase || existingCount + 1);
+
+    pendingNumbers = numbers;
+    ticketProcessing = false;
+
+    document.getElementById("confirmButton").disabled = false;
+    document.getElementById("modalNumbers").textContent = numbers.join(" – ");
+
+    document.getElementById("matchingInfo").textContent =
+      "Existing matching tickets: " + existingCount +
+      "\nMatching tickets after your purchase: " + afterCount +
+      "\n\nተመሳሳይ ቁጥር ያላቸው ቲኬቶች አሁን፦ " + existingCount +
+      "\nከገዙ በኋላ የሚኖሩት ቲኬቶች፦ " + afterCount;
+
+    document.getElementById("confirmationContent").classList.remove("hidden");
+    document.getElementById("successContent").classList.add("hidden");
+    document.getElementById("ticketModal").classList.add("show");
+  } catch (error) {
+    alert("Could not check matching tickets: " + error.message + " Please try again.");
+  } finally {
+    previewProcessing = false;
+    openButton.disabled = false;
+    openButton.textContent = "CONFIRM TICKET";
+  }
+}
+
+async function completeTicket() {
+  if (ticketProcessing) return;
+
+  if (!loginReady || pendingNumbers.length !== 4) {
+    alert("Your Telegram account is not ready. Please reopen the app from Telegram.");
+    return;
+  }
+
+  ticketProcessing = true;
+  document.getElementById("confirmButton").disabled = true;
+
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+
+    if (!tg || !tg.initData) {
+      throw new Error("Please open ETHIO JACKPOT from Telegram.");
+    }
+
+    const response = await fetch(PROCESSOR_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: tg.initData,
+        action: "purchase_ticket",
+        numbers: pendingNumbers.map(Number)
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Ticket purchase failed.");
+    }
+
+    updateWalletValues(
+      result.wallet_balance,
+      result.welcome_bonus_balance
+    );
+
+    await loadTickets();
+    await loadJackpot();
+    await loadDrawProgress();
+    await loadRecentResults();
+
+    document.getElementById("successNumbers").textContent =
+      pendingNumbers.join(" – ");
+
+    const finalMatchingCount = Number(
+      result.matching_tickets_after_purchase ??
+      result.purchase?.matching_tickets_after_purchase ?? 1
+    );
+
+    document.getElementById("successMatchingInfo").textContent =
+      "There are now " + finalMatchingCount +
+      " tickets with these numbers in this draw." +
+      "\nEligible winning tickets with the same combination share the prize equally." +
+      "\n\nበዚህ ዕጣ ተመሳሳይ ቁጥር ያላቸው ቲኬቶች ብዛት፦ " + finalMatchingCount +
+      "\nተመሳሳይ ጥምረት ያላቸው ብቁ አሸናፊ ቲኬቶች ሽልማቱን በእኩል ይካፈላሉ።";
+
+    document.getElementById("confirmationContent").classList.add("hidden");
+    document.getElementById("successContent").classList.remove("hidden");
+
+  } catch (error) {
+    alert("Purchase failed: " + error.message);
+    ticketProcessing = false;
+    document.getElementById("confirmButton").disabled = false;
+  }
+}
+
+function closeModal() {
+  document.getElementById("ticketModal").classList.remove("show");
+}
+
+function finishAndClose() {
+  closeModal();
+  pendingNumbers = [];
+  ticketProcessing = false;
+  clearInputs();
+  showPage("tickets");
+}
+
+/* Draw countdown */
+(function () {
+  let target = null;
+  const display = document.getElementById("draw-countdown");
+
+  async function loadDrawTime() {
+    try {
+      const response = await fetch(
+        SUPABASE_URL + "/rest/v1/rpc/get_next_draw_time",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLIC_KEY
+          },
+          body: "{}"
+        }
+      );
+
+      if (!response.ok) throw new Error("Could not load draw time");
+
+      const drawTime = await response.json();
+      target = drawTime ? new Date(drawTime).getTime() : null;
+
+      const scheduleLabel = document.getElementById("draw-schedule-label");
+      if (scheduleLabel) {
+        if (drawTime) {
+          const date = new Date(drawTime);
+          const dateText = date.toLocaleDateString("en-GB", {
+            timeZone: "Africa/Addis_Ababa",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+          const timeText = date.toLocaleTimeString("en-US", {
+            timeZone: "Africa/Addis_Ababa",
+            hour: "numeric",
+            minute: "2-digit"
+          });
+          scheduleLabel.textContent =
+            "Draw date: " + dateText + " | Draw time: " + timeText + " Ethiopia time";
+        } else {
+          scheduleLabel.textContent = "No open draw is currently scheduled.";
+        }
+      }
+
+      updateCountdown();
+    } catch (error) {
+      display.textContent = "Unable to load draw time";
+      console.error("Draw time loading error:", error);
+    }
+  }
+
+  function updateCountdown() {
+    if (!target) {
+      display.textContent = "Loading...";
+      return;
+    }
+
+    const remaining = target - Date.now();
+
+    if (remaining <= 0) {
+      display.textContent = "DRAW TIME!";
+      return;
+    }
+
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    display.textContent =
+      String(days).padStart(2, "0") + " : " +
+      String(hours).padStart(2, "0") + " : " +
+      String(minutes).padStart(2, "0") + " : " +
+      String(seconds).padStart(2, "0");
+  }
+
+  loadDrawTime();
+  setInterval(loadDrawTime, 60000);
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+})();
+
+/* Connect Telegram player account */
+(async function () {
+  const tg = window.Telegram && window.Telegram.WebApp;
+
+  if (!tg || !tg.initData) {
+    alert("Please open ETHIO JACKPOT from the Telegram PLAY JACKPOT button.");
+    return;
+  }
+
+  tg.ready();
+  if (tg.expand) tg.expand();
+
+  try {
+    const response = await fetch(PROCESSOR_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Connection failed.");
+    }
+
+    updateWalletValues(
+      result.wallet_balance,
+      result.welcome_bonus_balance
+    );
+
+    if (!Number.isFinite(Number(result.wallet_balance))) {
+      throw new Error("The wallet balance returned by the server is invalid.");
+    }
+
+    loginReady = true;
+    await loadTickets();
+  } catch (error) {
+    alert("Supabase connection error: " + error.message);
+    console.error("Account connection error:", error);
+  }
+})();
+
+renderWallet();
+renderTickets();
+loadJackpot();
+loadDrawProgress();
+loadRecentResults();
+setInterval(loadJackpot, 30000);
+setInterval(loadDrawProgress, 30000);
+setInterval(loadRecentResults, 60000);
+</script>
+
+</body>
+</html>
