@@ -131,6 +131,27 @@ header { text-align: center; padding: 20px 0; }
   text-align: center;
   margin-top: 15px;
 }
+
+.ticket-progress {
+  background: #192c46;
+  border: 1px solid #f4c542;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+  text-align: center;
+}
+.ticket-progress strong {
+  display: block;
+  color: #f4c542;
+  font-size: 25px;
+  margin: 5px 0;
+}
+.ticket-progress p {
+  color: #aab6c8;
+  font-size: 12px;
+  margin: 5px 0;
+  line-height: 1.6;
+}
 .ticket {
   background: #192c46;
   border: 1px solid #344a66;
@@ -240,6 +261,14 @@ header { text-align: center; padding: 20px 0; }
       <h3>SECOND PRIZE</h3>
       <div class="amount" id="secondPrize">ETB 1,000</div>
     </div>
+  </div>
+
+  <div class="ticket-progress" id="ticketProgress" hidden>
+    <p>ELIGIBLE TICKETS NEEDED TO REACH 100</p>
+    <strong id="remainingTickets">--</strong>
+    <p>more eligible tickets needed</p>
+    <p lang="am">100 ብቁ ቲኬቶች ለመድረስ የሚያስፈልጉ ቲኬቶች</p>
+    <p lang="am">ተጨማሪ ብቁ ቲኬቶች ያስፈልጋሉ</p>
   </div>
 
   <div class="card">
@@ -510,6 +539,43 @@ async function loadJackpot() {
   }
 }
 
+async function loadDrawProgress() {
+  const progressBox = document.getElementById("ticketProgress");
+  const remainingDisplay = document.getElementById("remainingTickets");
+  if (!progressBox || !remainingDisplay) return;
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/rpc/get_draw_progress",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLIC_KEY
+        },
+        body: "{}"
+      }
+    );
+
+    if (!response.ok) throw new Error("Could not load eligible ticket progress");
+
+    const result = await response.json();
+    const remaining = Number(result.remaining_tickets);
+    const targetReached = result.target_reached === true || remaining <= 0;
+
+    if (targetReached || !Number.isFinite(remaining)) {
+      progressBox.hidden = true;
+      return;
+    }
+
+    remainingDisplay.textContent = String(remaining);
+    progressBox.hidden = false;
+  } catch (error) {
+    progressBox.hidden = true;
+    console.error("Draw progress loading error:", error);
+  }
+}
+
 function showPage(pageId, button) {
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active");
@@ -519,7 +585,10 @@ function showPage(pageId, button) {
 
   if (pageId === "tickets" && loginReady) loadTickets();
   if (pageId === "wallet" && loginReady) renderWallet();
-  if (pageId === "home") loadJackpot();
+  if (pageId === "home") {
+    loadJackpot();
+    loadDrawProgress();
+  }
   if (pageId === "results") loadRecentResults();
 
   document.querySelectorAll(".nav button").forEach(btn => {
@@ -761,6 +830,7 @@ async function completeTicket() {
 
     await loadTickets();
     await loadJackpot();
+    await loadDrawProgress();
     await loadRecentResults();
 
     document.getElementById("successNumbers").textContent =
@@ -929,8 +999,10 @@ function finishAndClose() {
 renderWallet();
 renderTickets();
 loadJackpot();
+loadDrawProgress();
 loadRecentResults();
 setInterval(loadJackpot, 30000);
+setInterval(loadDrawProgress, 30000);
 setInterval(loadRecentResults, 60000);
 </script>
 
