@@ -264,11 +264,26 @@ header { text-align: center; padding: 20px 0; }
   </div>
 
   <div class="ticket-progress" id="ticketProgress" hidden>
-    <p>ELIGIBLE TICKETS NEEDED TO REACH 100</p>
-    <strong id="remainingTickets">--</strong>
-    <p>more eligible tickets needed</p>
-    <p lang="am">100 ብቁ ቲኬቶች ለመድረስ የሚያስፈልጉ ቲኬቶች</p>
-    <p lang="am">ተጨማሪ ብቁ ቲኬቶች ያስፈልጋሉ</p>
+    <div id="progressNeededContent">
+      <p>ELIGIBLE TICKETS NEEDED TO REACH 100</p>
+      <strong id="remainingTickets">--</strong>
+      <p>more eligible tickets needed</p>
+      <p lang="am">100 ብቁ ቲኬቶች ለመድረስ የሚያስፈልጉ ቲኬቶች</p>
+      <p lang="am">ተጨማሪ ብቁ ቲኬቶች ያስፈልጋሉ</p>
+    </div>
+    <div id="targetReachedMessage" hidden>
+      <strong>100-TICKET TARGET REACHED!</strong>
+      <p>The minimum eligible-ticket target has been reached. The draw is ready!</p>
+      <p lang="am"><strong>የ100 ቲኬት ግብ ተሳክቷል!</strong></p>
+      <p lang="am">የሚያስፈልገው ዝቅተኛ የብቁ ቲኬቶች ብዛት ተሟልቷል። ዕጣው ዝግጁ ነው!</p>
+    </div>
+  </div>
+
+  <div class="ticket-progress" id="prizeGrowthMessage">
+    <p><strong>THE MORE TICKETS PLAYERS BUY, THE MORE THE PRIZE CAN GROW!</strong></p>
+    <p>As more tickets are purchased, the prize can increase at ticket milestones.</p>
+    <p lang="am"><strong>ተጫዋቾች ብዙ ቲኬቶችን በገዙ ቁጥር የሽልማቱ መጠን ሊጨምር ይችላል!</strong></p>
+    <p lang="am">ተጨማሪ ቲኬቶች ሲገዙ የሽልማቱ መጠን በተወሰኑ የቲኬት ደረጃዎች ላይ ይጨምራል።</p>
   </div>
 
   <div class="card">
@@ -562,14 +577,25 @@ async function loadDrawProgress() {
     const result = await response.json();
     const remaining = Number(result.remaining_tickets);
     const targetReached = result.target_reached === true || remaining <= 0;
+    const neededContent = document.getElementById("progressNeededContent");
+    const reachedMessage = document.getElementById("targetReachedMessage");
 
-    if (targetReached || !Number.isFinite(remaining)) {
+    if (!Number.isFinite(remaining)) {
       progressBox.hidden = true;
       return;
     }
 
-    remainingDisplay.textContent = String(remaining);
     progressBox.hidden = false;
+
+    if (targetReached) {
+      neededContent.hidden = true;
+      reachedMessage.hidden = false;
+      return;
+    }
+
+    reachedMessage.hidden = true;
+    neededContent.hidden = false;
+    remainingDisplay.textContent = String(remaining);
   } catch (error) {
     progressBox.hidden = true;
     console.error("Draw progress loading error:", error);
