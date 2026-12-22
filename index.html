@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ETHIO JACKPOT</title>
+<title>EtJackpot</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -252,7 +252,7 @@ header { text-align: center; padding: 20px 0; }
 <main class="app">
 
 <header>
-  <div class="logo">ETHIO JACKPOT</div>
+  <div class="logo">EtJackpot</div>
   <div class="subtitle">Your Numbers. Your Chance.</div>
 </header>
 
@@ -297,7 +297,7 @@ header { text-align: center; padding: 20px 0; }
   </div>
 
   <div class="card">
-    <h3>WELCOME TO ETHIO JACKPOT</h3>
+    <h3>WELCOME TO EtJackpot</h3>
     <p>Choose your numbers and purchase a ticket for the next draw.</p>
     <button class="button" onclick="showPage('play')">PLAY NOW</button>
   </div>
@@ -397,7 +397,7 @@ header { text-align: center; padding: 20px 0; }
   </div>
 </section>
 
-<p class="notice">ETHIO JACKPOT</p>
+<p class="notice">EtJackpot</p>
 </main>
 
 <div class="modal-overlay" id="ticketModal">
@@ -488,7 +488,9 @@ async function loadRecentResults() {
       }
     );
 
-    if (!response.ok) throw new Error("Could not load recent results");
+    if (!response.ok) {
+      throw new Error("Could not load recent results");
+    }
 
     const results = await response.json();
 
@@ -498,13 +500,57 @@ async function loadRecentResults() {
       return;
     }
 
+    // Escape names before placing database values into HTML.
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+    const formatPrize = value =>
+      "ETB " + Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    const renderWinners = (winners, totalAmount) => {
+      if (!Array.isArray(winners) || winners.length === 0) {
+        return '<div class="ticket-info">No winner recorded for this prize.</div>';
+      }
+
+      const winnerRows = winners.map(winner => `
+        <div class="ticket-info" style="margin:8px 0;">
+          🏆 <strong style="color:#f4c542;font-size:15px;">
+            ${escapeHTML(winner.username || "Winner")}
+          </strong>
+          <br>
+          Prize received: <strong style="color:#ffffff;">
+            ${formatPrize(winner.prize_amount)}
+          </strong>
+        </div>
+      `).join("");
+
+      return `
+        ${winnerRows}
+        <div class="ticket-info" style="border-top:1px solid #344a66;padding-top:9px;margin-top:10px;">
+          Total prize paid: <strong style="color:#f4c542;">
+            ${formatPrize(totalAmount)}
+          </strong>
+        </div>
+      `;
+    };
+
     list.innerHTML = results.map((draw, index) => {
       const first = Array.isArray(draw.first_numbers)
         ? draw.first_numbers.map(n => String(n).padStart(2, "0")).join(" – ")
         : "Not available";
+
       const second = Array.isArray(draw.second_numbers)
         ? draw.second_numbers.map(n => String(n).padStart(2, "0")).join(" – ")
         : "Not available";
+
       const dateText = draw.completed_at
         ? new Date(draw.completed_at).toLocaleString("en-GB", {
             timeZone: "Africa/Addis_Ababa",
@@ -516,13 +562,18 @@ async function loadRecentResults() {
       return `
         <div class="ticket">
           <div class="ticket-info">DRAW ${index + 1} · ${dateText}</div>
-          <h3 style="margin-top:14px;">FIRST PRIZE NUMBERS</h3>
+
+          <h3 style="margin-top:16px;">🥇 FIRST PRIZE</h3>
           <div class="ticket-number">${first}</div>
-          <h3 style="margin-top:14px;">SECOND PRIZE NUMBERS</h3>
+          ${renderWinners(draw.first_prize_winners, draw.first_prize_amount)}
+
+          <h3 style="margin-top:20px;">🥈 SECOND PRIZE</h3>
           <div class="ticket-number">${second}</div>
+          ${renderWinners(draw.second_prize_winners, draw.second_prize_amount)}
         </div>
       `;
     }).join("");
+
   } catch (error) {
     list.innerHTML =
       '<div class="empty">Could not load recent results. Please try again later.</div>';
@@ -694,7 +745,7 @@ async function loadTickets() {
   try {
     const tg = window.Telegram && window.Telegram.WebApp;
     if (!tg || !tg.initData) {
-      throw new Error("Please open ETHIO JACKPOT from Telegram.");
+      throw new Error("Please open EtJackpot from Telegram.");
     }
 
     const response = await fetch(PROCESSOR_URL, {
@@ -780,7 +831,7 @@ async function confirmTicket() {
 
   const tg = window.Telegram && window.Telegram.WebApp;
   if (!tg || !tg.initData) {
-    alert("Please open ETHIO JACKPOT from Telegram.");
+    alert("Please open EtJackpot from Telegram.");
     return;
   }
 
@@ -848,7 +899,7 @@ async function completeTicket() {
     const tg = window.Telegram && window.Telegram.WebApp;
 
     if (!tg || !tg.initData) {
-      throw new Error("Please open ETHIO JACKPOT from Telegram.");
+      throw new Error("Please open EtJackpot from Telegram.");
     }
 
     const response = await fetch(PROCESSOR_URL, {
@@ -1003,7 +1054,7 @@ function finishAndClose() {
   const tg = window.Telegram && window.Telegram.WebApp;
 
   if (!tg || !tg.initData) {
-    alert("Please open ETHIO JACKPOT from the Telegram PLAY JACKPOT button.");
+    alert("Please open EtJackpot from the Telegram PLAY JACKPOT button.");
     return;
   }
 
